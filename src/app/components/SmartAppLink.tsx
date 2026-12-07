@@ -1,5 +1,5 @@
 "use client";
-// Builds platform-aware download links while keeping click analytics in one component.
+// Builds platform-aware links and tracks pricing, store and chooser clicks separately.
 
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react";
 import { trackConversion } from "../lib/conversionAnalytics";
@@ -13,11 +13,13 @@ type SmartAppLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   children: ReactNode;
   /** Passed to aria-label helper and analytics, e.g. "Monthly subscription". */
   context?: string;
+  plan?: "annual" | "monthly";
 };
 
 export default function SmartAppLink({
   children,
   context = "download",
+  plan,
   "aria-label": ariaLabelProp,
   onClick,
   ...rest
@@ -25,7 +27,13 @@ export default function SmartAppLink({
   const destination = useAppStoreDestination();
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    trackConversion("store_badge_click", { store: destination.platform, location: context });
+    if (plan) {
+      trackConversion("subscription_plan_click", { plan, location: "puckbuddy_pricing" });
+    } else if (destination.platform === "chooser") {
+      trackConversion("navigation_cta_click", { target: "same_tab", location: context });
+    } else {
+      trackConversion("store_badge_click", { store: destination.platform, location: context });
+    }
     onClick?.(event);
   }
 

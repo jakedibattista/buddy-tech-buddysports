@@ -23,6 +23,15 @@ describe('download destination contract', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android');
     expect(renderToString(<SmartAppLink>Download</SmartAppLink>)).toContain('href="/puckbuddy"');
   });
+  it('counts the on-site download chooser as navigation', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT');
+    vi.mocked(track).mockClear();
+    render(<SmartAppLink context="hero" onClick={event => event.preventDefault()}>Download</SmartAppLink>);
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('/puckbuddy');
+    fireEvent.click(link);
+    expect(track).toHaveBeenCalledExactlyOnceWith('navigation_cta_click', { target: 'same_tab', location: 'hero' });
+  });
   it('updates the rendered link for Android and records the clicked store', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android');
     const click = vi.fn((event: React.MouseEvent) => event.preventDefault());

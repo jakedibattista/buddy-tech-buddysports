@@ -56,7 +56,7 @@ export default function MobileStickyCTA({
             <a
               href={destination.href}
               onClick={() => {
-                if (href) {
+                if (href || destination.platform === "chooser") {
                   trackConversion("navigation_cta_click", { target: destination.external ? "new_tab" : "same_tab", location: "mobile_sticky_cta" });
                 } else {
                   trackConversion("store_badge_click", { store: destination.platform, location: "mobile_sticky_cta" });

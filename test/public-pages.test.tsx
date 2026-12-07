@@ -90,7 +90,15 @@ it.each([['desktop fixture', true], ['Android', true], ['iPhone', true], ['deskt
   const pricing = view.container.querySelector('#pricing')!;
   const annual = within(pricing as HTMLElement).getByRole('link', { name: /Annual subscription/ });
   expect(annual.getAttribute('href')).toBe(expected); expect(within(annual).getByText('$79.99')).toBeTruthy();
-  expect(within(pricing as HTMLElement).getByText('$8.99')).toBeTruthy();
+  const monthly = within(pricing as HTMLElement).getByRole('link', { name: /Monthly subscription/ });
+  expect(monthly.getAttribute('href')).toBe(expected);
+  expect(within(monthly).getByText('$8.99')).toBeTruthy();
+  fireEvent.click(annual);
+  fireEvent.click(monthly);
+  expect(io.track.mock.calls).toEqual([
+    ['subscription_plan_click', { plan: 'annual', location: 'puckbuddy_pricing' }],
+    ['subscription_plan_click', { plan: 'monthly', location: 'puckbuddy_pricing' }],
+  ]);
   expect(within(pricing as HTMLElement).getByRole('link', { name: /team/ }).getAttribute('href')).toBe('/partner#contact');
   view.unmount(); render(<About />);
   const downloads = screen.getAllByRole('link').filter(link => /download|app store|google play/i.test(link.getAttribute('aria-label') ?? link.textContent ?? ''));

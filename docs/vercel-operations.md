@@ -58,6 +58,12 @@ In Web Analytics, compare `chatgpt_referral_visit` with
 the `utm_source=chatgpt.com` tag or the exact `chatgpt.com` referrer and keeps a
 flag in the current tab so it survives navigation. The original conversion events
 continue to report sitewide totals. Store clicks measure intent to download.
+The annual and monthly pricing cards report `subscription_plan_click` and, when
+attributed, `chatgpt_subscription_plan_click`, `google_search_subscription_plan_click`
+or `social_subscription_plan_click`. Break them down by `plan` (`annual` or
+`monthly`). A plan click is interest in a pricing option. Use store values
+`app_store`/`ios` and `play_store`/`android` for store reporting, and exclude
+historical chooser or plan-labeled rows from store totals.
 Lead events measure successful receipt storage. These events add no raw referral
 URL or inquiry details to their custom properties.
 
