@@ -153,10 +153,16 @@ export default function PuckBuddyPage() {
             <ScrollAnimation direction="left">
               <div className="max-w-xl">
                 <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
-                  Try it now
+                  See a hockey snapshot analysis
                 </h2>
                 <p className="mt-4 text-lg text-gray-600 leading-relaxed">
-                  Tap the phone screen to move through the app, open new screens, and use the menu under the phone to jump anywhere you want to go.
+                  In this example, Puck Buddy analyzed four shots from a 15-second practice clip.
+                  The scorecard flagged stick flex as the biggest area to work on, at 4.3 out of 10.
+                  The coach’s feedback points to the last shot at 12.8 seconds, where a deeper knee bend,
+                  a puck position closer to the body, and a smoother release came together.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-gray-600">
+                  Choose ScoreCard or Coach’s Feedback below the phone to see the example in the app.
                 </p>
                 <dl className="mt-8 space-y-5 text-base leading-relaxed text-gray-600">
                   <div>

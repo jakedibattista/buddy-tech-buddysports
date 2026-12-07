@@ -116,6 +116,18 @@ Existing Calendly links and the original 30-minute booking option are preserved.
 Custom events use the existing Pro analytics installation and normal event usage;
 this change enables no paid add-on. Events blocked by privacy tools remain missing.
 
+## Google Search conversion measurement
+
+In Vercel Web Analytics, compare `google_search_referral_visit`,
+`google_search_store_badge_click`, and `google_search_partner_lead_received`.
+The website remembers a recognized Google referrer within the current tab and
+excludes landings with known Google ad tags or an explicitly non-organic medium.
+The referrer check covers Google’s main, Canadian, UK and Australian search
+hosts. Visits without a visible referrer and traffic from other Google hosts may
+be missed. Untagged Google referrals can include traffic outside organic Search.
+Store clicks measure outbound interest. Partner lead events follow successful
+inquiry receipt. Use Search Console separately for search queries and impressions.
+
 ## Customer logo assets
 
 The owner confirmed public use of the four active customer marks on both

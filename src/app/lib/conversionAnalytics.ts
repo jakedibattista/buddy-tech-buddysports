@@ -5,12 +5,14 @@ import { track } from '@vercel/analytics';
 const referralKey = 'buddy-referral-source';
 const legacyChatGPTKey = 'buddy-chatgpt-referral';
 const socialSources = ['instagram', 'facebook', 'tiktok', 'youtube'] as const;
-type ReferralSource = 'chatgpt' | (typeof socialSources)[number];
+const googleSearchHosts = /^(?:www\.)?google\.(?:com|ca|co\.uk|com\.au)$/;
+const googleAdTags = ['gclid', 'gbraid', 'wbraid', 'dclid', 'gad_source', 'gad_campaignid'];
+type ReferralSource = 'chatgpt' | 'google_search' | (typeof socialSources)[number];
 let tabSource: ReferralSource | undefined;
 let checkedReferrer = false;
 
 function readSource(value: string | null): ReferralSource | undefined {
-  if (value === 'chatgpt') return value;
+  if (value === 'chatgpt' || value === 'google_search') return value;
   if (value === 'ig') return 'instagram';
   return socialSources.find(source => source === value);
 }
@@ -18,18 +20,35 @@ function readSource(value: string | null): ReferralSource | undefined {
 export function captureReferral(): ReferralSource | undefined {
   if (typeof window === 'undefined') return undefined;
 
-  const utm = new URLSearchParams(window.location.search).get('utm_source');
-  const taggedSource = readSource(utm === 'chatgpt.com' ? 'chatgpt' : utm);
+  const params = new URLSearchParams(window.location.search);
+  const utm = params.get('utm_source');
+  const taggedSource = utm === 'google_search' ? undefined : readSource(utm === 'chatgpt.com' ? 'chatgpt' : utm);
+  const medium = params.get('utm_medium')?.toLowerCase();
+  const hasAdTag = googleAdTags.some(tag => params.has(tag));
   // The document referrer stays the same during client-side navigation.
   const referrer = checkedReferrer || taggedSource ? '' : document.referrer;
   checkedReferrer = true;
-  const incoming = taggedSource ?? (referrer && new URL(referrer).hostname === 'chatgpt.com' ? 'chatgpt' : undefined);
+  const referrerHost = referrer ? new URL(referrer).hostname : '';
+  const isGoogleSearch = !hasAdTag && (!medium || medium === 'organic') &&
+    (!utm || utm.toLowerCase() === 'google') && googleSearchHosts.test(referrerHost);
+  const incoming = taggedSource ??
+    (referrerHost === 'chatgpt.com' ? 'chatgpt' : undefined) ??
+    (isGoogleSearch ? 'google_search' : undefined);
 
   try {
     tabSource ??= readSource(window.sessionStorage.getItem(referralKey));
     if (!tabSource && window.sessionStorage.getItem(legacyChatGPTKey) === '1') tabSource = 'chatgpt';
   } catch {
     // The in-memory source works when browser storage is unavailable.
+  }
+
+  if (tabSource === 'google_search' && (hasAdTag || (medium && medium !== 'organic'))) {
+    tabSource = undefined;
+    try {
+      window.sessionStorage.removeItem(referralKey);
+    } catch {
+      // The current page has already cleared the source in memory.
+    }
   }
 
   if (!incoming || incoming === tabSource) return tabSource;
@@ -39,7 +58,7 @@ export function captureReferral(): ReferralSource | undefined {
   } catch {
     // The current page retains the source in memory.
   }
-  if (incoming === 'chatgpt') trackConversion('chatgpt_referral_visit');
+  if (incoming === 'chatgpt' || incoming === 'google_search') trackConversion(`${incoming}_referral_visit`);
   else trackConversion('social_referral_visit', { source: incoming });
   return tabSource;
 }
@@ -51,8 +70,8 @@ export function trackConversion(...args: Parameters<typeof track>): void {
     if (name !== 'store_badge_click' && name !== 'partner_lead_received') return;
 
     const source = captureReferral();
-    if (source === 'chatgpt') {
-      track(`chatgpt_${name}`, properties, options);
+    if (source === 'chatgpt' || source === 'google_search') {
+      track(`${source}_${name}`, properties, options);
     } else if (source) {
       // Vercel Pro allows two properties. Preserve the store choice for download reporting.
       const socialProperties = name === 'store_badge_click' ? { source, store: properties?.store } : { source };
