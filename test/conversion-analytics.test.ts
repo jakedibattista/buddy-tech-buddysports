@@ -169,3 +169,17 @@ it('does not accept Google lookalikes as search referrers', async () => {
   expect(analytics.captureReferral()).toBeUndefined();
   expect(track).not.toHaveBeenCalled();
 });
+
+
+it('preserves the selected plan and social source without recording a store click', async () => {
+  vi.resetModules();
+  const analytics = await import('../src/app/lib/conversionAnalytics');
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=instagram');
+  analytics.captureReferral();
+  vi.mocked(track).mockClear();
+  analytics.trackConversion('subscription_plan_click', { plan: 'monthly', location: 'puckbuddy_pricing' });
+  expect(vi.mocked(track).mock.calls).toEqual([
+    ['subscription_plan_click', { plan: 'monthly', location: 'puckbuddy_pricing' }],
+    ['social_subscription_plan_click', { source: 'instagram', plan: 'monthly' }, undefined],
+  ]);
+});

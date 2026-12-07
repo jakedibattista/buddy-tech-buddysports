@@ -67,14 +67,18 @@ export function trackConversion(...args: Parameters<typeof track>): void {
   try {
     track(...args);
     const [name, properties, options] = args;
-    if (name !== 'store_badge_click' && name !== 'partner_lead_received') return;
+    if (name !== 'store_badge_click' && name !== 'partner_lead_received' && name !== 'subscription_plan_click') return;
 
     const source = captureReferral();
     if (source === 'chatgpt' || source === 'google_search') {
       track(`${source}_${name}`, properties, options);
     } else if (source) {
-      // Vercel Pro allows two properties. Preserve the store choice for download reporting.
-      const socialProperties = name === 'store_badge_click' ? { source, store: properties?.store } : { source };
+      // Keep the source and the selected store or plan within the two-property limit.
+      const socialProperties = name === 'store_badge_click'
+        ? { source, store: properties?.store }
+        : name === 'subscription_plan_click'
+          ? { source, plan: properties?.plan }
+          : { source };
       track(`social_${name}`, socialProperties, options);
     }
   } catch {

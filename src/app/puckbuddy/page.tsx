@@ -371,6 +371,7 @@ export default function PuckBuddyPage() {
                 {/* Annual Plan — best value, listed first */}
                 <SmartAppLink
                   context="Annual subscription"
+                  plan="annual"
                   className="relative block h-full rounded-2xl border-2 border-blue-600 bg-white p-8 shadow-xl transition-all duration-300 hover:shadow-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50"
                 >
                   <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
@@ -398,6 +399,7 @@ export default function PuckBuddyPage() {
                 {/* Monthly Plan */}
                 <SmartAppLink
                   context="Monthly subscription"
+                  plan="monthly"
                   className="block h-full bg-white rounded-2xl shadow-xl p-8 border-2 border-gray-200 hover:border-blue-500 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50"
                 >
                   <div className="flex h-full flex-col justify-center text-center">

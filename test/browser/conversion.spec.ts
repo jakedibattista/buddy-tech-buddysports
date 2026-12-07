@@ -72,10 +72,16 @@ test('partner receipt confirms only after the server acknowledges storage', asyn
   await expect(page.getByText('Your inquiry has been received.')).toBeVisible();
 });
 
-test('ChatGPT referrals reach both store-click and confirmed-inquiry analytics', async ({ page }) => {
+test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inquiries', async ({ page }) => {
   await page.addInitScript(() => {
     const browserWindow = window as unknown as { referralTestEvents: { name: string; data?: unknown }[]; va: (type: string, event: { name: string; data?: unknown }) => void };
     browserWindow.referralTestEvents = [];
+    // Keep the fixture on the site while allowing the React click handlers to run.
+    document.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('#pricing a, a[href^="https://apps.apple.com/"], a[href^="https://play.google.com/"]')) {
+        event.preventDefault();
+      }
+    });
     browserWindow.va = (type, event) => {
       if (type === 'event') browserWindow.referralTestEvents.push(event);
     };
@@ -87,8 +93,18 @@ test('ChatGPT referrals reach both store-click and confirmed-inquiry analytics',
   const eventNames = () => page.evaluate(() => (window as unknown as { referralTestEvents: { name: string }[] }).referralTestEvents.map(event => event.name));
   await page.goto('/puckbuddy?utm_source=chatgpt.com');
   await expect.poll(eventNames).toContain('chatgpt_referral_visit');
-  await page.locator('a[href*="apps.apple.com"]').first().click();
-  await expect.poll(eventNames).toContain('chatgpt_store_badge_click');
+  await page.locator('#pricing').getByRole('link', { name: /Annual subscription/ }).click();
+  await expect.poll(eventNames).toContain('chatgpt_subscription_plan_click');
+  expect(await eventNames()).not.toContain('store_badge_click');
+  expect(await eventNames()).not.toContain('chatgpt_store_badge_click');
+
+  const storeEvents = () => page.evaluate(() => {
+    const events = (window as unknown as { referralTestEvents: { name: string; data?: { store: string } }[] }).referralTestEvents;
+    return events.filter(event => event.name === 'chatgpt_store_badge_click').map(event => event.data?.store);
+  });
+  await page.getByRole('link', { name: 'Download on the App Store', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first().click();
+  await expect.poll(storeEvents).toEqual(['app_store', 'play_store']);
   await page.getByRole('link', { name: 'Ask Buddy Tech about team access', exact: true }).click();
   await expect(page).toHaveURL(/\/partner#contact$/);
   // Wait for the new page's form to handle input before filling its controlled fields.

@@ -48,7 +48,10 @@ verification and unresolved evidence rather than presenting these strings as liv
 telemetry. API capability copy must agree with the model repository's
 [API reference](https://github.com/jakedibattista/modelforpuckbuddy/blob/main/docs/API_REFERENCE.md).
 
-Automatic store destinations keep `store_badge_click` tracking. A caller-supplied
+Download links to Apple or Google keep `store_badge_click` tracking. Automatic
+links to the on-site download chooser use `navigation_cta_click`. The annual
+and monthly pricing cards use `subscription_plan_click` on every platform.
+A caller-supplied
 mobile destination uses `navigation_cta_click` with bounded `target` and `location`
 properties. Its target means `new_tab` or `same_tab`, not a store or hostname;
 raw URLs and labels are not sent by that handler. Historical custom-link events

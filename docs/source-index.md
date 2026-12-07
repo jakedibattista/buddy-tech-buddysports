@@ -39,7 +39,7 @@ Regenerate with `python3 scripts/check-repository.py --write-index` after adding
 | [src/app/components/Navigation.tsx](<../src/app/components/Navigation.tsx>) | Provides shared public navigation with keyboard dismissal and live reduced-motion support. |
 | [src/app/components/RatingBadge.tsx](<../src/app/components/RatingBadge.tsx>) | Displays the configured App Store rating as a shared marketing badge. |
 | [src/app/components/ScrollAnimation.tsx](<../src/app/components/ScrollAnimation.tsx>) | Applies reusable viewport-entry animation to marketing sections. |
-| [src/app/components/SmartAppLink.tsx](<../src/app/components/SmartAppLink.tsx>) | Builds platform-aware download links while keeping click analytics in one component. |
+| [src/app/components/SmartAppLink.tsx](<../src/app/components/SmartAppLink.tsx>) | Builds platform-aware links and tracks pricing, store and chooser clicks separately. |
 | [src/app/components/StoreBadges.tsx](<../src/app/components/StoreBadges.tsx>) | Displays the Apple and Google store badges using shared destination constants. |
 | [src/app/components/WebsiteAnalytics.tsx](<../src/app/components/WebsiteAnalytics.tsx>) | Installs website analytics and captures the initial referral source before internal navigation. |
 | [src/app/delete-account/layout.tsx](<../src/app/delete-account/layout.tsx>) | Gives the delete-account page its canonical public URL without changing the shared shell. |
