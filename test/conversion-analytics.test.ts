@@ -124,3 +124,48 @@ it('attributes Instagram’s automatic bio tag to the Instagram channel', async 
     ['social_store_badge_click', { source: 'instagram', store: 'app_store' }, undefined],
   ]);
 });
+
+it('attributes Google Search referrals to store clicks and successful partner inquiries after navigation', async () => {
+  vi.resetModules();
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.ca/');
+  window.history.replaceState(null, '', '/puckbuddy');
+  const landing = await import('../src/app/lib/conversionAnalytics');
+  expect(landing.captureReferral()).toBe('google_search');
+  expect(landing.captureReferral()).toBe('google_search');
+  landing.trackConversion('store_badge_click', { store: 'play_store', location: 'puckbuddy_hero' });
+
+  vi.resetModules();
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://buddysports.app/puckbuddy');
+  window.history.replaceState(null, '', '/partner#contact');
+  const partner = await import('../src/app/lib/conversionAnalytics');
+  partner.trackConversion('partner_lead_received', { tier: 'partner', delivery: 'private_receipt' });
+  expect(vi.mocked(track).mock.calls).toEqual([
+    ['google_search_referral_visit'],
+    ['store_badge_click', { store: 'play_store', location: 'puckbuddy_hero' }],
+    ['google_search_store_badge_click', { store: 'play_store', location: 'puckbuddy_hero' }, undefined],
+    ['partner_lead_received', { tier: 'partner', delivery: 'private_receipt' }],
+    ['google_search_partner_lead_received', { tier: 'partner', delivery: 'private_receipt' }, undefined],
+  ]);
+});
+
+it.each(['gclid=ad', 'gbraid=ad', 'wbraid=ad', 'utm_source=google&utm_medium=cpc', 'utm_source=google_search&gclid=ad'])(
+  'excludes Google ad landings and clears a previous search attribution for %s',
+  async query => {
+    vi.resetModules();
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com/');
+    window.sessionStorage.setItem('buddy-referral-source', 'google_search');
+    window.history.replaceState(null, '', `/puckbuddy?${query}`);
+    const analytics = await import('../src/app/lib/conversionAnalytics');
+    analytics.trackConversion('store_badge_click', { store: 'app_store' });
+    expect(track).toHaveBeenCalledExactlyOnceWith('store_badge_click', { store: 'app_store' });
+    expect(window.sessionStorage.getItem('buddy-referral-source')).toBeNull();
+  },
+);
+
+it('does not accept Google lookalikes as search referrers', async () => {
+  vi.resetModules();
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com.example.test/');
+  const analytics = await import('../src/app/lib/conversionAnalytics');
+  expect(analytics.captureReferral()).toBeUndefined();
+  expect(track).not.toHaveBeenCalled();
+});
