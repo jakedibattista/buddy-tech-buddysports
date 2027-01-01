@@ -24,6 +24,14 @@ function campaignLabel(source: ReferralSource) {
   return source + '.' + (campaign || 'unassigned');
 }
 
+// Only shorten oversized Apple labels. Keep existing web and Play reporting keys stable.
+function appleCampaignToken(source: ReferralSource) {
+  const token = campaignLabel(source).replace('.', '_');
+  if (token.length <= 30) return token;
+  const shortName = campaign.replace('holiday26_', 'h26_');
+  return (source + '_' + shortName).slice(0, 30);
+}
+
 function readSource(value: string | null): ReferralSource | undefined {
   if (value === 'chatgpt' || value === 'google_search') return value;
   if (value === 'ig') return 'instagram';
@@ -107,7 +115,7 @@ export function tagStoreLink(anchor: HTMLAnchorElement) {
       for (const key of ['pt', 'ct', 'mt']) url.searchParams.delete(key);
       if (source) {
         url.searchParams.set('pt', token);
-        url.searchParams.set('ct', campaignLabel(source).replace('.', '_'));
+        url.searchParams.set('ct', appleCampaignToken(source));
         url.searchParams.set('mt', '8');
       }
     } else return;
