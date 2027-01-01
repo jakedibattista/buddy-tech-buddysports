@@ -327,3 +327,32 @@ it('keeps Apple tokens distinct within 30 characters and preserves Play and web 
     vi.unstubAllEnvs();
   }
 });
+
+it('records only a visit and two store clicks for the legacy production handoff', async () => {
+  vi.resetModules();
+  const { tagStoreLink, trackConversion } = await import('../src/app/lib/conversionAnalytics');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_PROVIDER_TOKEN', '123456');
+  try {
+    window.history.replaceState(null, '', '/puckbuddy?utm_source=instagram&utm_campaign=holiday26_weight_transfer');
+    const campaign = 'instagram.holiday26_weight_transfer';
+    const apple = document.createElement('a');
+    apple.href = 'https://apps.apple.com/us/app/puck-buddy/id6752230304';
+    tagStoreLink(apple);
+    expect(apple.search).toBe('?pt=123456&ct=instagram_h26_weight_transfer&mt=8');
+    trackConversion('store_badge_click', { store: 'ios' });
+
+    const play = document.createElement('a');
+    play.href = 'https://play.google.com/store/apps/details?id=com.buddyllc.puckbuddyandroid&hl=en_US';
+    tagStoreLink(play);
+    expect(new URL(play.href).searchParams.get('referrer')).toBe(
+      'utm_source=instagram&utm_campaign=holiday26_weight_transfer&utm_medium=buddy_web');
+    trackConversion('store_badge_click', { store: 'android' });
+    expect(vi.mocked(track).mock.calls.filter(([name]) => name.startsWith('campaign_'))).toEqual([
+      ['campaign_visit', { campaign }],
+      ['campaign_store_click', { campaign, store: 'app_store' }, undefined],
+      ['campaign_store_click', { campaign, store: 'play_store' }, undefined],
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
