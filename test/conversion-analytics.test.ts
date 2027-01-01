@@ -183,3 +183,115 @@ it('preserves the selected plan and social source without recording a store clic
     ['social_subscription_plan_click', { source: 'instagram', plan: 'monthly' }, undefined],
   ]);
 });
+
+it('passes only approved campaign fields to Play across internal navigation', async () => {
+  vi.resetModules();
+  const { captureReferral, tagStoreLink, trackConversion } = await import('../src/app/lib/conversionAnalytics');
+  window.history.replaceState(null, '', '/?utm_source=linkedin&utm_campaign=holiday26_team_drill&email=private');
+  captureReferral();
+  window.history.replaceState(null, '', '/puckbuddy');
+  const link = document.createElement('a');
+  link.href = 'https://play.google.com/store/apps/details?id=com.buddyllc.puckbuddyandroid&hl=en_US';
+  tagStoreLink(link);
+  expect(new URL(link.href).searchParams.get('referrer')).toBe('utm_source=linkedin&utm_campaign=holiday26_team_drill&utm_medium=buddy_web');
+  trackConversion('store_badge_click', { store: 'android' });
+  expect(track).toHaveBeenCalledWith('campaign_store_click', { campaign: 'linkedin.holiday26_team_drill', store: 'play_store' }, undefined);
+  window.history.replaceState(null, '', '/?utm_source=linkedin&utm_campaign=private');
+  tagStoreLink(link);
+  expect(new URL(link.href).searchParams.get('referrer')).toContain('utm_campaign=unassigned');
+  window.history.replaceState(null, '', '/?utm_source=unrecognized');
+  tagStoreLink(link);
+  expect(link.href).not.toContain('referrer');
+});
+
+it('only uses Apple campaign links with an actual configured provider token', async () => {
+  vi.resetModules();
+  const { tagStoreLink } = await import('../src/app/lib/conversionAnalytics');
+  window.history.replaceState(null, '', '/?utm_source=tiktok&utm_campaign=holiday26_ice_time');
+  const link = document.createElement('a');
+  link.href = 'https://apps.apple.com/us/app/puck-buddy/id6752230304';
+  vi.stubEnv('NEXT_PUBLIC_APPLE_PROVIDER_TOKEN', '');
+  tagStoreLink(link);
+  expect(link.search).toBe('');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_PROVIDER_TOKEN', '123456');
+  tagStoreLink(link);
+  expect(link.search).toBe('?pt=123456&ct=tiktok_holiday26_ice_time&mt=8');
+  vi.unstubAllEnvs();
+});
+
+it('deduplicates visits and keeps confirmed leads separate from pricing and downloads', async () => {
+  vi.resetModules();
+  const analytics = await import('../src/app/lib/conversionAnalytics');
+  window.history.replaceState(null, '', '/?utm_source=instagram&utm_campaign=pb261226a');
+  analytics.captureReferral();
+  analytics.captureReferral();
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=instagram&utm_campaign=pb261226a');
+  analytics.captureReferral();
+  analytics.trackConversion('subscription_plan_click', { plan: 'annual' });
+  expect(vi.mocked(track).mock.calls.filter(([name]) => name.startsWith('campaign_'))).toEqual([
+    ['campaign_visit', { campaign: 'instagram.pb261226a' }],
+  ]);
+  window.history.replaceState(null, '', '/partner');
+  vi.resetModules();
+  const partner = await import('../src/app/lib/conversionAnalytics');
+  partner.trackConversion('partner_lead_received', { tier: 'partner' });
+  expect(track).toHaveBeenCalledWith('campaign_partner_lead_received', { campaign: 'instagram.pb261226a' }, undefined);
+  for (const store of ['ios', 'app_store']) {
+    partner.trackConversion('store_badge_click', { store });
+    expect(track).toHaveBeenCalledWith('campaign_store_click', { campaign: 'instagram.pb261226a', store: 'app_store' }, undefined);
+  }
+});
+
+it.each(['utm_campaign=pb261227a', 'utm_medium=email', 'utm_source=other'])(
+  'clears an earlier campaign for an unattributed landing with %s', async query => {
+    vi.resetModules();
+    window.sessionStorage.setItem('buddy-referral-source', 'instagram');
+    window.sessionStorage.setItem('buddy-campaign', 'bio');
+    window.history.replaceState(null, '', '/?' + query);
+    const analytics = await import('../src/app/lib/conversionAnalytics');
+    expect(analytics.captureReferral()).toBeUndefined();
+    expect(window.sessionStorage.getItem('buddy-campaign')).toBeNull();
+  },
+);
+
+it('removes obsolete Apple tags and leaves other products alone', async () => {
+  vi.resetModules();
+  const { tagStoreLink } = await import('../src/app/lib/conversionAnalytics');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_PROVIDER_TOKEN', '123456');
+  try {
+    const link = document.createElement('a');
+    link.href = 'https://apps.apple.com/us/app/puck-buddy/id6752230304';
+    window.history.replaceState(null, '', '/?utm_source=youtube');
+    tagStoreLink(link);
+    expect(link.search).toContain('ct=youtube_unassigned');
+    window.history.replaceState(null, '', '/?utm_source=other');
+    tagStoreLink(link);
+    expect(link.search).toBe('');
+    link.href = 'https://play.google.com/store/apps/details?id=unrelated&referrer=original';
+    tagStoreLink(link);
+    expect(link.search).toBe('?id=unrelated&referrer=original');
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('keeps a verified organic Google landing through repeated capture, activation and receipt', async () => {
+  vi.resetModules();
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com/search');
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=google&utm_medium=organic');
+  const analytics = await import('../src/app/lib/conversionAnalytics');
+  expect(analytics.captureReferral()).toBe('google_search');
+  expect(analytics.captureReferral()).toBe('google_search');
+  const link = document.createElement('a');
+  link.href = 'https://play.google.com/store/apps/details?id=com.buddyllc.puckbuddyandroid';
+  analytics.tagStoreLink(link);
+  expect(new URL(link.href).searchParams.get('referrer')).toContain('utm_source=google_search');
+  analytics.trackConversion('store_badge_click', { store: 'android' });
+  analytics.trackConversion('partner_lead_received');
+  expect(vi.mocked(track).mock.calls.map(([name]) => name)).toEqual([
+    'google_search_referral_visit', 'store_badge_click', 'google_search_store_badge_click',
+    'partner_lead_received', 'google_search_partner_lead_received',
+  ]);
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=google&utm_medium=cpc');
+  expect(analytics.captureReferral()).toBeUndefined();
+});
