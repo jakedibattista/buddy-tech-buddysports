@@ -4,7 +4,7 @@
 import { useReducedMotionPreference } from "../hooks/useReducedMotionPreference";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { trackConversion } from "../lib/conversionAnalytics";
+import { tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
 import {
   appStoreLinkProps,
   useAppStoreDestination,
@@ -55,7 +55,8 @@ export default function MobileStickyCTA({
           <div className="border-t border-black/10 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 px-4 py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]">
             <a
               href={destination.href}
-              onClick={() => {
+              onClick={(event) => {
+                if (!href && destination.external) tagStoreLink(event.currentTarget);
                 if (href || destination.platform === "chooser") {
                   trackConversion("navigation_cta_click", { target: destination.external ? "new_tab" : "same_tab", location: "mobile_sticky_cta" });
                 } else {

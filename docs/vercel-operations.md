@@ -98,3 +98,25 @@ The fast path covers additions and edits to `README.md`, `CONTRIBUTING.md` and
 Markdown under `docs/`. A change that also touches source, assets or configuration
 runs the full workflow. Use **Run workflow** in GitHub Actions to run the full
 Quality checks manually.
+
+## Campaign handoff
+
+Use one dedicated link per post when possible. For example,
+`/puckbuddy?utm_source=youtube&utm_medium=organic_social&utm_campaign=pb261226a`.
+The campaign format is pb followed by YYMMDD and one lowercase variant letter.
+Use bio for a shared profile link. Avoid inferring a post from a shared link.
+Sources include instagram, facebook, tiktok, youtube, linkedin and chatgpt.
+The conversion helper drops unknown labels. Keep its allowlist aligned with the app
+playCampaign module and growth_cohorts.py. Standard custom events campaign_visit,
+campaign_store_click and campaign_partner_lead_received use a source.campaign label.
+These overlap with existing channel events. Never sum them together.
+
+Google Play receives bounded referrer fields on store activation. For Apple set
+NEXT_PUBLIC_APPLE_PROVIDER_TOKEN from an App Store Connect campaign link before the
+website build. Without it, the Apple destination remains unchanged. Apple campaign
+reporting is aggregate. Check the store URLs on devices before announcing live coverage.
+
+Campaign store clicks use `play_store` and `app_store` across badges and
+platform-aware links. Existing channel events keep their original store values.
+Pricing clicks remain separate. A new campaign with no recognized source clears
+the previous attribution. Count a partner receipt only after server acknowledgement.

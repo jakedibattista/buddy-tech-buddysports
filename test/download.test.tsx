@@ -49,3 +49,16 @@ it('keeps the consumer click handler working when conversion telemetry fails', (
   fireEvent.click(screen.getByRole('link'));
   expect(click).toHaveBeenCalledOnce();
 });
+
+it('tags the activated Android link and pairs its click with its campaign', async () => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android');
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=youtube&utm_campaign=pb261226a');
+  render(<SmartAppLink onClick={event => event.preventDefault()}>Campaign</SmartAppLink>);
+  const link = screen.getByRole('link', { name: /Google Play/i }) as HTMLAnchorElement;
+  fireEvent.click(link);
+  expect(new URL(link.href).searchParams.get('referrer')).toBe('utm_source=youtube&utm_campaign=pb261226a&utm_medium=buddy_web');
+  expect(track).toHaveBeenCalledWith('campaign_visit', { campaign: 'youtube.pb261226a' });
+  expect(track).toHaveBeenCalledWith('campaign_store_click', { campaign: 'youtube.pb261226a', store: 'play_store' }, undefined);
+  window.history.replaceState(null, '', '/');
+  window.sessionStorage.clear();
+});

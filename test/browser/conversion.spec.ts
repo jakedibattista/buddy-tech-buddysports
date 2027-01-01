@@ -91,7 +91,8 @@ test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inqui
     await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ received: true, reference: payload.id }) });
   });
   const eventNames = () => page.evaluate(() => (window as unknown as { referralTestEvents: { name: string }[] }).referralTestEvents.map(event => event.name));
-  await page.goto('/puckbuddy?utm_source=chatgpt.com');
+  await page.goto('/puckbuddy?utm_source=chatgpt.com&utm_campaign=pb261226a');
+  await expect.poll(eventNames).toContain('campaign_visit');
   await expect.poll(eventNames).toContain('chatgpt_referral_visit');
   await page.locator('#pricing').getByRole('link', { name: /Annual subscription/ }).click();
   await expect.poll(eventNames).toContain('chatgpt_subscription_plan_click');
@@ -105,6 +106,10 @@ test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inqui
   await page.getByRole('link', { name: 'Download on the App Store', exact: true }).first().click();
   await page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first().click();
   await expect.poll(storeEvents).toEqual(['app_store', 'play_store']);
+  expect((await eventNames()).filter(name => name === 'campaign_store_click')).toHaveLength(2);
+  const play = page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first();
+  const url = new URL((await play.getAttribute('href'))!);
+  expect(url.searchParams.get('referrer')).toBe('utm_source=chatgpt&utm_campaign=pb261226a&utm_medium=buddy_web');
   await page.getByRole('link', { name: 'Ask Buddy Tech about team access', exact: true }).click();
   await expect(page).toHaveURL(/\/partner#contact$/);
   // Wait for the new page's form to handle input before filling its controlled fields.
@@ -119,6 +124,7 @@ test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inqui
   await page.getByRole('button', { name: 'Send inquiry', exact: true }).click();
   await expect(page.getByText('Your inquiry has been received.')).toBeVisible();
   await expect.poll(eventNames).toContain('chatgpt_partner_lead_received');
+  await expect.poll(eventNames).toContain('campaign_partner_lead_received');
 });
 
 test('partner entrance animations stay inside the mobile viewport', async ({ page }) => {

@@ -2,7 +2,7 @@
 // Builds platform-aware links and tracks pricing, store and chooser clicks separately.
 
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react";
-import { trackConversion } from "../lib/conversionAnalytics";
+import { tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
 import {
   appStoreAriaLabel,
   appStoreLinkProps,
@@ -27,6 +27,7 @@ export default function SmartAppLink({
   const destination = useAppStoreDestination();
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (destination.external) tagStoreLink(event.currentTarget);
     if (plan) {
       trackConversion("subscription_plan_click", { plan, location: "puckbuddy_pricing" });
     } else if (destination.platform === "chooser") {
