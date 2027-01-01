@@ -106,8 +106,8 @@ Use one dedicated link per post when possible. For example,
 The campaign format is pb followed by YYMMDD and one lowercase variant letter.
 Use bio for a shared profile link. Avoid inferring a post from a shared link.
 Sources include instagram, facebook, tiktok, youtube, linkedin and chatgpt.
-The conversion helper drops unknown labels. Keep its allowlist aligned with the app
-playCampaign module and growth_cohorts.py. Standard custom events campaign_visit,
+The conversion helper drops unknown labels. Use the allowlist in `src/app/lib/conversionAnalytics.ts`.
+Standard custom events campaign_visit,
 campaign_store_click and campaign_partner_lead_received use a source.campaign label.
 These overlap with existing channel events. Never sum them together.
 
@@ -128,3 +128,41 @@ Apple's 30-character limit includes the source and underscore. Only when the com
 name exceeds 30 characters, the website shortens `holiday26_` to `h26_` for Apple.
 For example, `instagram_h26_weight_transfer` maps to `instagram.holiday26_weight_transfer`
 in Vercel. Check new names against all sources in the conversion analytics test.
+
+### Verifying downloads after a release
+
+1. Record the live version in both stores and start with a distinct public campaign
+   per test. Record Vercel counts before testing. Open the original tagged page,
+   activate each badge once, and confirm the correct Puck Buddy listings open.
+   Expect one campaign visit and one click per store under the original label.
+   Exclude these test events from marketing results.
+2. For Apple, check the outbound `pt`, `ct` and `mt=8` before the listing loads.
+   The browser can remove the query later. In [App Store Connect](https://appstoreconnect.apple.com/apps/6752230304/analytics/acquisition/campaigns),
+   look up the Apple token. [Apple campaign reporting](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/)
+   requires at least 24 hours and five distinct first-time downloaders. A first
+   download must occur within 24 hours of the click. Missing rows are inconclusive.
+3. For Play, decode `referrer` and verify the original source, campaign and
+   `utm_medium=buddy_web`. Check Ads and referrals by UTM campaign. Record the
+   exact metric. Unique user install clicks measure intent. Look separately for
+   [store listing acquisitions](https://support.google.com/googleplay/android-developer/answer/9859173?hl=en)
+   in Statistics or exports. If no acquisition row identifies the campaign,
+   leave attribution unverified. Never assign overall installs to a campaign.
+4. Neither website events nor aggregate reports identify an individual subscriber.
+   For a future Android first-open measurement, validate [Play Install Referrer](https://developer.android.com/google/play/installreferrer/library)
+   on a real Play install, allowlist values, and check deduplication on relaunch.
+   Review privacy and consent before linking events to accounts.
+
+### January 1, 2027 verification
+
+[PR 47](https://github.com/jakedibattista/buddy-tech-buddysports/pull/47) shipped
+as `f7bbbbe`. Vercel production had the Apple token. Desktop checks for
+`youtube.pb270101z` and `instagram.holiday26_weight_transfer` each produced one
+visit and one click per store. The second check used the shortened Apple token.
+No device install, account creation or purchase was part of these tests.
+
+At the store check, 2.2.2 was public. Apple 2.3.1 (159) was waiting for review
+and Android 2.3.1 (90) was in review. Apple had insufficient campaign data.
+Play showed three referral install clicks with no UTM campaign over 28 days.
+Both builds came from app commit `ea47f754`. Android 90 included the Expo
+referrer API, but the app did not call it. No new build is required to view
+store reports. A first-open integration would require app work and device testing.
