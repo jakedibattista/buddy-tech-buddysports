@@ -225,6 +225,8 @@ it('deduplicates visits and keeps confirmed leads separate from pricing and down
   window.history.replaceState(null, '', '/?utm_source=instagram&utm_campaign=pb261226a');
   analytics.captureReferral();
   analytics.captureReferral();
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=instagram&utm_campaign=pb261226a');
+  analytics.captureReferral();
   analytics.trackConversion('subscription_plan_click', { plan: 'annual' });
   expect(vi.mocked(track).mock.calls.filter(([name]) => name.startsWith('campaign_'))).toEqual([
     ['campaign_visit', { campaign: 'instagram.pb261226a' }],
@@ -271,4 +273,25 @@ it('removes obsolete Apple tags and leaves other products alone', async () => {
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it('keeps a verified organic Google landing through repeated capture, activation and receipt', async () => {
+  vi.resetModules();
+  vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com/search');
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=google&utm_medium=organic');
+  const analytics = await import('../src/app/lib/conversionAnalytics');
+  expect(analytics.captureReferral()).toBe('google_search');
+  expect(analytics.captureReferral()).toBe('google_search');
+  const link = document.createElement('a');
+  link.href = 'https://play.google.com/store/apps/details?id=com.buddyllc.puckbuddyandroid';
+  analytics.tagStoreLink(link);
+  expect(new URL(link.href).searchParams.get('referrer')).toContain('utm_source=google_search');
+  analytics.trackConversion('store_badge_click', { store: 'android' });
+  analytics.trackConversion('partner_lead_received');
+  expect(vi.mocked(track).mock.calls.map(([name]) => name)).toEqual([
+    'google_search_referral_visit', 'store_badge_click', 'google_search_store_badge_click',
+    'partner_lead_received', 'google_search_partner_lead_received',
+  ]);
+  window.history.replaceState(null, '', '/puckbuddy?utm_source=google&utm_medium=cpc');
+  expect(analytics.captureReferral()).toBeUndefined();
 });

@@ -9,7 +9,7 @@ const googleSearchHosts = /^(?:www\.)?google\.(?:com|ca|co\.uk|com\.au)$/;
 const googleAdTags = ['gclid', 'gbraid', 'wbraid', 'dclid', 'gad_source', 'gad_campaignid'];
 type ReferralSource = 'chatgpt' | 'google_search' | (typeof socialSources)[number];
 let tabSource: ReferralSource | undefined;
-let checkedReferrer = false;
+let lastLanding: string | undefined;
 const campaignKey = 'buddy-campaign';
 let campaign = '';
 // Only public campaign names can leave the page. Never forward arbitrary URL values.
@@ -33,14 +33,17 @@ function readSource(value: string | null): ReferralSource | undefined {
 export function captureReferral(): ReferralSource | undefined {
   if (typeof window === 'undefined') return undefined;
 
+  // Re-reading a tagged landing during activation must not invalidate its verified referrer.
+  const landing = window.location.pathname + window.location.search;
+  if (lastLanding === landing) return tabSource;
   const params = new URLSearchParams(window.location.search);
   const utm = params.get('utm_source');
   const taggedSource = utm === 'google_search' ? undefined : readSource(utm === 'chatgpt.com' ? 'chatgpt' : utm);
   const medium = params.get('utm_medium')?.toLowerCase();
   const hasAdTag = googleAdTags.some(tag => params.has(tag));
   // The document referrer stays the same during client-side navigation.
-  const referrer = checkedReferrer || taggedSource ? '' : document.referrer;
-  checkedReferrer = true;
+  const referrer = lastLanding || taggedSource ? '' : document.referrer;
+  lastLanding = landing;
   const referrerHost = referrer ? new URL(referrer).hostname : '';
   const isGoogleSearch = !hasAdTag && (!medium || medium === 'organic') &&
     (!utm || utm.toLowerCase() === 'google') && googleSearchHosts.test(referrerHost);
