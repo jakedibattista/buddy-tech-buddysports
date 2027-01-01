@@ -120,3 +120,11 @@ Campaign store clicks use `play_store` and `app_store` across badges and
 platform-aware links. Existing channel events keep their original store values.
 Pricing clicks remain separate. A new campaign with no recognized source clears
 the previous attribution. Count a partner receipt only after server acknowledgement.
+
+### Apple campaign names
+
+Keep the original campaign in inbound links, Vercel events and Google Play referrers.
+Apple's 30-character limit includes the source and underscore. Only when the combined
+name exceeds 30 characters, the website shortens `holiday26_` to `h26_` for Apple.
+For example, `instagram_h26_weight_transfer` maps to `instagram.holiday26_weight_transfer`
+in Vercel. Check new names against all sources in the conversion analytics test.

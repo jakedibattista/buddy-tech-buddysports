@@ -295,3 +295,35 @@ it('keeps a verified organic Google landing through repeated capture, activation
   window.history.replaceState(null, '', '/puckbuddy?utm_source=google&utm_medium=cpc');
   expect(analytics.captureReferral()).toBeUndefined();
 });
+
+it('keeps Apple tokens distinct within 30 characters and preserves Play and web attribution', async () => {
+  vi.resetModules();
+  const { tagStoreLink } = await import('../src/app/lib/conversionAnalytics');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_PROVIDER_TOKEN', '123456');
+  const apple = document.createElement('a');
+  apple.href = 'https://apps.apple.com/us/app/puck-buddy/id6752230304';
+  const play = document.createElement('a');
+  play.href = 'https://play.google.com/store/apps/details?id=com.buddyllc.puckbuddyandroid';
+  const tokens = new Set<string>();
+  try {
+    for (const source of ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin', 'chatgpt']) {
+      for (const name of ['six_words_coach', 'holiday26_team_drill', 'holiday26_follow_through',
+        'holiday26_weight_transfer', 'holiday26_ice_time', 'holiday26_new_stick', 'link_in_bio', 'bio', 'pb270101z']) {
+        window.history.replaceState(null, '', '/?utm_source=' + source + '&utm_campaign=' + name);
+        tagStoreLink(apple);
+        tagStoreLink(play);
+        const token = new URL(apple.href).searchParams.get('ct') ?? '';
+        expect(token).toMatch(/^[a-z0-9_]{1,30}$/);
+        expect(tokens.has(token)).toBe(false);
+        tokens.add(token);
+        const original = source + '_' + name;
+        expect(token).toBe(original.length <= 30 ? original : original.replace('holiday26_', 'h26_'));
+        expect(new URL(play.href).searchParams.get('referrer')).toBe(
+          'utm_source=' + source + '&utm_campaign=' + name + '&utm_medium=buddy_web');
+        expect(track).toHaveBeenCalledWith('campaign_visit', { campaign: source + '.' + name });
+      }
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
