@@ -98,10 +98,13 @@ export function captureReferral(): ReferralSource | undefined {
   return tabSource;
 }
 
-// Attach attribution after hydration so copied and middle-clicked links carry it too.
-// React clears callback refs with null. Tagging never records a click.
-export function tagStoreLink(anchor: HTMLAnchorElement | null) {
-  if (!anchor) return;
+// The first refs run before Analytics installs its event queue. WebsiteAnalytics
+// tags those links after capturing the visit. Later mounts can tag immediately.
+export function prepareStoreLink(anchor: HTMLAnchorElement | null) {
+  if (lastLanding && anchor) tagStoreLink(anchor);
+}
+
+export function tagStoreLink(anchor: HTMLAnchorElement) {
   try {
     const url = new URL(anchor.href);
     const source = captureReferral();

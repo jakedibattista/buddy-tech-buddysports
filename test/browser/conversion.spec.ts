@@ -210,3 +210,16 @@ test('the shared hook updates through its legacy-query boundary while framework 
   await page.emulateMedia({ reducedMotion: 'no-preference' }); const video = page.getByLabel('Puck Buddy app scorecard preview'); await expect(video).toBeVisible(); const previous = await video.elementHandle();
   await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(video).toHaveCount(0); expect(await previous!.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true); expect(errors).toEqual([]);
 });
+
+test('a cold landing queues exactly one visit before any store activation', async ({ page }) => {
+  // Leave window.va unset so the real Analytics effect must install its queue.
+  await page.route('**/insights/script*.js*', route => route.abort());
+  await page.goto('/puckbuddy?utm_source=youtube&utm_campaign=pb270101z');
+  const badge = page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first();
+  await expect(badge).toHaveAttribute('href', /referrer=.*pb270101z/);
+  await expect.poll(() => page.evaluate(() => {
+    const queue = (window as unknown as { vaq?: [string, { name: string }][] }).vaq ?? [];
+    return queue.filter(([type]) => type === 'event').map(([, event]) => event.name)
+      .filter(name => ['social_referral_visit', 'campaign_visit', 'store_badge_click'].includes(name));
+  })).toEqual(['social_referral_visit', 'campaign_visit']);
+});

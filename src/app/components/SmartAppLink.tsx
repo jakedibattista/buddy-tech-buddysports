@@ -2,7 +2,7 @@
 // Builds platform-aware links and tracks pricing, store and chooser clicks separately.
 
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react";
-import { tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
+import { prepareStoreLink, tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
 import {
   appStoreAriaLabel,
   appStoreLinkProps,
@@ -41,7 +41,7 @@ export default function SmartAppLink({
   return (
     <a
       href={destination.href}
-      ref={destination.external ? tagStoreLink : undefined}
+      ref={destination.external ? prepareStoreLink : undefined}
       aria-label={ariaLabelProp ?? appStoreAriaLabel(destination, context)}
       onClick={handleClick}
       {...appStoreLinkProps(destination)}

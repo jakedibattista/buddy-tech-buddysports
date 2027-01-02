@@ -2,7 +2,7 @@
 // Displays the Apple and Google store badges using shared destination constants.
 
 import Image from "next/image";
-import { tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
+import { prepareStoreLink, tagStoreLink, trackConversion } from "../lib/conversionAnalytics";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../hooks/useAppStoreUrl";
 
 type StoreBadgesProps = {
@@ -32,7 +32,7 @@ export default function StoreBadges({
     >
       <a
         href={APP_STORE_URL}
-        ref={tagStoreLink}
+        ref={prepareStoreLink}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
@@ -53,7 +53,7 @@ export default function StoreBadges({
       </a>
       <a
         href={PLAY_STORE_URL}
-        ref={tagStoreLink}
+        ref={prepareStoreLink}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {

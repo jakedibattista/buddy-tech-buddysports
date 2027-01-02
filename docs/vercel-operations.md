@@ -118,7 +118,7 @@ reporting is aggregate. Check the store URLs on devices before announcing live c
 
 Campaign store clicks use `play_store` and `app_store` across badges and
 platform-aware links. Existing channel events keep their original store values.
-Store links receive approved tags at hydration so copied links and middle clicks
+The analytics queue initializes before the first referral is recorded. Store links receive approved tags after hydration so copied links and middle clicks
 carry the same campaign as a normal click. Preparing a URL does not emit an event.
 The click counters cover primary activation. Pricing clicks remain separate. A new campaign with no recognized source clears
 the previous attribution. Count a partner receipt only after server acknowledgement.
