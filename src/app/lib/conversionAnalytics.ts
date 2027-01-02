@@ -98,7 +98,12 @@ export function captureReferral(): ReferralSource | undefined {
   return tabSource;
 }
 
-// Decorate only the approved product at activation so navigation and hydration stay stable.
+// The first refs run before Analytics installs its event queue. WebsiteAnalytics
+// tags those links after capturing the visit. Later mounts can tag immediately.
+export function prepareStoreLink(anchor: HTMLAnchorElement | null) {
+  if (lastLanding && anchor) tagStoreLink(anchor);
+}
+
 export function tagStoreLink(anchor: HTMLAnchorElement) {
   try {
     const url = new URL(anchor.href);

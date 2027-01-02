@@ -16,6 +16,7 @@ vi.mock('framer-motion', () => ({
   motion: Object.fromEntries(['div', 'h1', 'h2', 'p', 'span'].map(tag => [tag, ({ children, className, id, ...motionProps }: { children: ReactNode; className?: string; id?: string }) => { io.motion.push(motionProps); return React.createElement(tag, { className, id }, children); }])),
 }));
 vi.mock('../src/app/hooks/useReducedMotionPreference', () => ({ useReducedMotionPreference: () => io.reduced }));
+import RefundPolicy from '../src/app/refund/page';
 import PartnerPage from '../src/app/partner/page';
 import Home from '../src/app/page';
 import About from '../src/app/about/page';
@@ -92,6 +93,7 @@ it.each([['desktop fixture', true], ['Android', true], ['iPhone', true], ['deskt
   expect(annual.getAttribute('href')).toBe(expected); expect(within(annual).getByText('$79.99')).toBeTruthy();
   const monthly = within(pricing as HTMLElement).getByRole('link', { name: /Monthly subscription/ });
   expect(monthly.getAttribute('href')).toBe(expected);
+  expect(screen.getByText(/US prices in USD/)).toBeTruthy();
   expect(within(monthly).getByText('$8.99')).toBeTruthy();
   fireEvent.click(annual);
   fireEvent.click(monthly);
@@ -169,4 +171,11 @@ it('opens the separate coach demo with bounded click telemetry even if analytics
   expect(() => fireEvent.click(link)).not.toThrow();
   expect(link.getAttribute('href')).toBe(COACH_DEMO_BOOKING_URL);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it('explains both store renewal periods and separately contracted team access', () => {
+  render(<RefundPolicy />);
+  expect(screen.getByText(/Monthly plans renew each month. Annual plans renew each year/)).toBeTruthy();
+  expect(screen.getByText(/Separately invoiced team access/)).toBeTruthy();
+  expect(screen.getByText(/price in your local currency/)).toBeTruthy();
 });

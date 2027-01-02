@@ -103,6 +103,16 @@ test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inqui
     const events = (window as unknown as { referralTestEvents: { name: string; data?: { store: string } }[] }).referralTestEvents;
     return events.filter(event => event.name === 'chatgpt_store_badge_click').map(event => event.data?.store);
   });
+  const badge = page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first();
+  await expect(badge).toHaveAttribute('href', /referrer=.*pb261226a/);
+  await page.evaluate(() => document.addEventListener('auxclick', event => {
+    event.preventDefault();
+    const url = (event.target as Element).closest('a')!.href;
+    document.body.dataset.middle = new URL(url).searchParams.get('referrer') ?? '';
+  }, { once: true }));
+  await badge.click({ button: 'middle' });
+  await expect(page.locator('body')).toHaveAttribute('data-middle', /utm_campaign=pb261226a/);
+  expect(await storeEvents()).toEqual([]);
   await page.getByRole('link', { name: 'Download on the App Store', exact: true }).first().click();
   await page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first().click();
   await expect.poll(storeEvents).toEqual(['app_store', 'play_store']);
@@ -199,4 +209,17 @@ test('the shared hook updates through its legacy-query boundary while framework 
   await expect(page.getByRole('img', { name: 'Puck Buddy scorecard showing AI shot analysis on a phone' })).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'no-preference' }); const video = page.getByLabel('Puck Buddy app scorecard preview'); await expect(video).toBeVisible(); const previous = await video.elementHandle();
   await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(video).toHaveCount(0); expect(await previous!.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true); expect(errors).toEqual([]);
+});
+
+test('a cold landing queues exactly one visit before any store activation', async ({ page }) => {
+  // Leave window.va unset so the real Analytics effect must install its queue.
+  await page.route('**/insights/script*.js*', route => route.abort());
+  await page.goto('/puckbuddy?utm_source=youtube&utm_campaign=pb270101z');
+  const badge = page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first();
+  await expect(badge).toHaveAttribute('href', /referrer=.*pb270101z/);
+  await expect.poll(() => page.evaluate(() => {
+    const queue = (window as unknown as { vaq?: [string, { name: string }][] }).vaq ?? [];
+    return queue.filter(([type]) => type === 'event').map(([, event]) => event.name)
+      .filter(name => ['social_referral_visit', 'campaign_visit', 'store_badge_click'].includes(name));
+  })).toEqual(['social_referral_visit', 'campaign_visit']);
 });
