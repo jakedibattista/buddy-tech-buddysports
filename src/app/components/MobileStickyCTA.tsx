@@ -55,6 +55,7 @@ export default function MobileStickyCTA({
           <div className="border-t border-black/10 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 px-4 py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]">
             <a
               href={destination.href}
+              ref={!href && destination.external ? tagStoreLink : undefined}
               onClick={(event) => {
                 if (!href && destination.external) tagStoreLink(event.currentTarget);
                 if (href || destination.platform === "chooser") {

@@ -32,6 +32,7 @@ export default function StoreBadges({
     >
       <a
         href={APP_STORE_URL}
+        ref={tagStoreLink}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
@@ -52,6 +53,7 @@ export default function StoreBadges({
       </a>
       <a
         href={PLAY_STORE_URL}
+        ref={tagStoreLink}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {

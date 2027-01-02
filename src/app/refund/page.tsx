@@ -12,11 +12,11 @@ export default function RefundPolicy() {
   return (
     <div className="container mx-auto p-10">
       <h1 className="text-3xl font-bold mb-4">Refunds, Subscriptions, and Payments Policy for Buddy Tech LLC</h1>
-      <p className="mb-4">Last Updated: February 26, 2026</p>
+      <p className="mb-4">Last Updated: January 2, 2027</p>
 
       <h2 className="text-2xl font-bold mt-6 mb-2">1. General Policy</h2>
       <p className="mb-4">
-        This policy outlines the terms related to refunds, payments, and subscriptions for the Buddy Tech LLC mobile application (the &quot;App&quot;) downloaded from the Apple App Store or Google Play. All financial transactions are processed through Apple or Google and are subject to their respective terms and conditions.
+        This policy outlines the terms related to refunds, payments, and subscriptions for the Buddy Tech LLC mobile application (the &quot;App&quot;) downloaded from the Apple App Store or Google Play. Apple and Google process individual in-app purchases under their respective terms. Separately invoiced team access follows the agreement with the team.
       </p>
 
       <h2 className="text-2xl font-bold mt-6 mb-2">2. Refund Policy</h2>
@@ -25,7 +25,7 @@ export default function RefundPolicy() {
       </p>
       <h3 className="text-xl font-bold mt-4 mb-2">How to Request a Refund:</h3>
       <p className="mb-4">
-        All purchases and refund requests for the Buddy Tech LLC App are processed directly through the store you purchased from. We do not have the ability to issue refunds directly.
+        Store purchases and related refund requests are processed directly through the store you purchased from. We do not have the ability to issue refunds directly.
       </p>
       <h4 className="text-lg font-bold mt-4 mb-2">Purchases made through the Apple App Store:</h4>
       <ul className="list-disc list-inside mb-4">
@@ -44,19 +44,19 @@ export default function RefundPolicy() {
         Please note that all refund requests are subject to Apple&apos;s or Google&apos;s terms and conditions, and final approval is at their sole discretion.
       </p>
 
-      <h2 className="text-2xl font-bold mt-6 mb-2">3. Monthly Subscription Terms</h2>
+      <h2 className="text-2xl font-bold mt-6 mb-2">3. Monthly and Annual Subscription Terms</h2>
       <p className="mb-4">
-        You may actively choose to enroll in a recurring monthly subscription to access premium features through the App. The subscription terms are as follows:
+        Choose a monthly or annual subscription for premium features in the App.
       </p>
       <ul className="list-disc list-inside mb-4">
-        <li><strong>Subscription Fee:</strong> You will be charged $8.99 USD (plus any applicable taxes) on a monthly basis.</li>
-        <li><strong>Billing Cycle:</strong> Subscriptions automatically renew approximately every 30 days. You will be charged unless you cancel at least 24 hours before the end of the current period.</li>
-        <li><strong>Payment Method:</strong> All subscription payments are managed and charged by Apple or Google through the payment method associated with your Apple ID or Google account.</li>
+        <li><strong>Subscription Fee:</strong> Your store displays the price in your local currency and any applicable taxes before purchase.</li>
+        <li><strong>Billing Cycle:</strong> Monthly plans renew each month. Annual plans renew each year. You will be charged unless you cancel at least 24 hours before the end of the current period.</li>
+        <li><strong>Payment Method:</strong> Individual subscription payments are managed and charged by Apple or Google through the payment method associated with your Apple ID or Google account.</li>
       </ul>
 
       <h2 className="text-2xl font-bold mt-6 mb-2">4. Managing or Cancelling Your Subscription</h2>
       <p className="mb-4">
-        You are in full control of your subscription and can cancel it at any time. All subscription management is handled through your Apple or Google account settings.
+        You are in full control of your subscription and can cancel it at any time. Individual subscription management is handled through your Apple or Google account settings.
       </p>
       <p className="mb-4">
         To avoid being charged for the next billing cycle, you must cancel your subscription at least 24 hours before the end of the current billing period.

@@ -41,6 +41,7 @@ export default function SmartAppLink({
   return (
     <a
       href={destination.href}
+      ref={destination.external ? tagStoreLink : undefined}
       aria-label={ariaLabelProp ?? appStoreAriaLabel(destination, context)}
       onClick={handleClick}
       {...appStoreLinkProps(destination)}

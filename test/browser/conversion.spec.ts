@@ -103,6 +103,16 @@ test('ChatGPT referrals distinguish plan clicks, both stores and confirmed inqui
     const events = (window as unknown as { referralTestEvents: { name: string; data?: { store: string } }[] }).referralTestEvents;
     return events.filter(event => event.name === 'chatgpt_store_badge_click').map(event => event.data?.store);
   });
+  const badge = page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first();
+  await expect(badge).toHaveAttribute('href', /referrer=.*pb261226a/);
+  await page.evaluate(() => document.addEventListener('auxclick', event => {
+    event.preventDefault();
+    const url = (event.target as Element).closest('a')!.href;
+    document.body.dataset.middle = new URL(url).searchParams.get('referrer') ?? '';
+  }, { once: true }));
+  await badge.click({ button: 'middle' });
+  await expect(page.locator('body')).toHaveAttribute('data-middle', /utm_campaign=pb261226a/);
+  expect(await storeEvents()).toEqual([]);
   await page.getByRole('link', { name: 'Download on the App Store', exact: true }).first().click();
   await page.getByRole('link', { name: 'Get it on Google Play', exact: true }).first().click();
   await expect.poll(storeEvents).toEqual(['app_store', 'play_store']);

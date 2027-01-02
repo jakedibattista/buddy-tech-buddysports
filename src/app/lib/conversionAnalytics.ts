@@ -98,8 +98,10 @@ export function captureReferral(): ReferralSource | undefined {
   return tabSource;
 }
 
-// Decorate only the approved product at activation so navigation and hydration stay stable.
-export function tagStoreLink(anchor: HTMLAnchorElement) {
+// Attach attribution after hydration so copied and middle-clicked links carry it too.
+// React clears callback refs with null. Tagging never records a click.
+export function tagStoreLink(anchor: HTMLAnchorElement | null) {
+  if (!anchor) return;
   try {
     const url = new URL(anchor.href);
     const source = captureReferral();

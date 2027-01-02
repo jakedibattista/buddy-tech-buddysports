@@ -361,6 +361,9 @@ export default function PuckBuddyPage() {
                 Less than one private lesson per month, for a coach that&apos;s there
                 every single rep.
               </p>
+              <p className="mt-2 text-sm text-gray-600">
+                US prices in USD. Your store shows local pricing and any applicable taxes before purchase.
+              </p>
             </div>
           </ScrollAnimation>
 
